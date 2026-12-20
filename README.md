@@ -2,22 +2,77 @@
 
 [chezmoi](https://www.chezmoi.io/) で管理している macOS 用の設定。
 
-## セットアップ
+## 新しい Mac のセットアップ
+
+### 1. Command Line Tools を入れる
+
+git とコンパイラが入る（Homebrew もこれを前提にしている）。ダイアログが出るので完了まで待つ。
 
 ```sh
 xcode-select --install
-# 1Password アプリを入れてサインインし、「CLI と連携」「SSH エージェント」を有効にしておく
+```
+
+### 2. App Store にサインインする
+
+Brewfile の `mas` 行（Xcode など）は App Store にサインインしていないと入らない。
+
+### 3. dotfiles を適用する
+
+```sh
 sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply harasou
 ```
 
-`init --apply` で次が順に走る。
+次が順に走る。途中で sudo のパスワードと Enter を何度か求められる。
 
-1. Homebrew が無ければインストール
+1. Homebrew が無ければインストール（`run_once_before_00-homebrew.sh`）
 2. 設定ファイルを配置
-3. `brew bundle`（`~/.config/homebrew/Brewfile`）
+3. `brew bundle`（`~/.config/homebrew/Brewfile`）。1Password・iTerm2 などのアプリもここで入る
 4. `mise install`（`~/.config/mise/config.toml`）
-5. ログインシェルを Homebrew の bash に変更
+5. ログインシェルを Homebrew の bash に変更（`/etc/shells` への追記と `chsh`）
 6. iTerm2 の設定フォルダを `~/.config/iterm2` に向ける
+
+アプリを手で先に入れておくと、`brew bundle` が「既にある」で止まるので入れない。
+途中で失敗したら、原因を直して `chezmoi apply` を再実行する（済んだ処理は飛ばされる）。
+
+### 4. 1Password を設定する
+
+端末ごとに必要。設定は同期されない。
+
+1. サインインする（既存の端末の「別のデバイスを設定」で QR コードを出すと Secret Key の手入力が要らない）
+2. 設定 → 開発者 で次を有効にする
+   - 「1Password CLI と連携」
+   - 「SSH エージェントを使用」
+
+SSH は 1Password の SSH エージェント経由で認証する（`~/.ssh/config` の `IdentityAgent`）。
+
+### 5. ターミナルを開き直す
+
+iTerm2 を一度終了して起動し直す。ログインシェル（Homebrew の bash）と iTerm2 の設定が反映される。
+
+```sh
+echo $BASH_VERSION   # 5.x になっていること
+```
+
+### 6. アプリの初回設定
+
+| アプリ | やること |
+|---|---|
+| Karabiner-Elements | 起動して、入力監視・ドライバ拡張を許可 |
+| Hammerspoon | 起動して、アクセシビリティを許可。ログイン時に起動を有効化 |
+| Alfred | 起動して、アクセシビリティを許可。Spotlight のショートカットと入れ替え |
+| Docker Desktop | 起動して初期設定 |
+| Google Drive | サインイン |
+| gh | `gh auth login` |
+| gcloud | `gcloud auth login` |
+
+### 7. 動作確認
+
+```sh
+chezmoi doctor
+chezmoi diff            # 差分が無いこと
+ssh -T git@github.com   # 1Password の承認が出て、認証されること
+mise ls                 # ランタイムが入っていること
+```
 
 ## 日常の操作
 
@@ -27,6 +82,7 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply harasou
 | アプリ側で変えた設定を取り込む | `chezmoi re-add` |
 | 差分を見る | `chezmoi diff` |
 | リポジトリの更新を反映 | `chezmoi update` |
+| アプリを追加 | Brewfile を編集して `chezmoi apply`（変更時だけ `brew bundle` が走る） |
 
 ## 拡張ポイント
 
@@ -38,3 +94,4 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply harasou
 | ssh | `~/.ssh/config.d/*` |
 | git | `~/.config/git/config.local` |
 | mise | `~/.config/mise/conf.d/*.toml` |
+| Homebrew | `~/.config/homebrew/` に別の Brewfile を置き、`brew bundle --file` で入れる |
