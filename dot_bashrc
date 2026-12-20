@@ -37,7 +37,6 @@ if [ -n "$HOMEBREW_PREFIX" ]; then
   unset f
 fi
 
-command -v direnv >/dev/null 2>&1 && eval "$(direnv hook bash)"
 
 if command -v ghq >/dev/null 2>&1 && command -v peco >/dev/null 2>&1; then
   gl() {

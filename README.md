@@ -26,10 +26,9 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply harasou
 
 1. Homebrew が無ければインストール（`run_once_before_00-homebrew.sh`）
 2. 設定ファイルを配置
-3. `brew bundle`（`~/.config/homebrew/Brewfile`）。1Password・iTerm2 などのアプリもここで入る
+3. `brew bundle`（`~/.config/homebrew/Brewfile`）。1Password・Rex などのアプリもここで入る
 4. `mise install`（`~/.config/mise/config.toml`）
 5. ログインシェルを Homebrew の bash に変更（`/etc/shells` への追記と `chsh`）
-6. iTerm2 の設定フォルダを `~/.config/iterm2` に向ける
 
 アプリを手で先に入れておくと、`brew bundle` が「既にある」で止まるので入れない。
 途中で失敗したら、原因を直して `chezmoi apply` を再実行する（済んだ処理は飛ばされる）。
@@ -47,7 +46,7 @@ SSH は 1Password の SSH エージェント経由で認証する（`~/.ssh/conf
 
 ### 5. ターミナルを開き直す
 
-iTerm2 を一度終了して起動し直す。ログインシェル（Homebrew の bash）と iTerm2 の設定が反映される。
+Rex を起動する（設定は `~/.config/rex/init.lua`）。ログインシェル（Homebrew の bash）が反映された状態で開く。
 
 ```sh
 echo $BASH_VERSION   # 5.x になっていること
@@ -57,6 +56,7 @@ echo $BASH_VERSION   # 5.x になっていること
 
 | アプリ | やること |
 |---|---|
+| Rex | 起動して初期設定 |
 | Karabiner-Elements | 起動して、入力監視・ドライバ拡張を許可 |
 | Hammerspoon | 起動して、アクセシビリティを許可。ログイン時に起動を有効化 |
 | Alfred | 起動して、アクセシビリティを許可。Spotlight のショートカットと入れ替え |
@@ -94,4 +94,5 @@ mise ls                 # ランタイムが入っていること
 | ssh | `~/.ssh/config.d/*` |
 | git | `~/.config/git/config.local` |
 | mise | `~/.config/mise/conf.d/*.toml` |
+| ディレクトリごとの環境変数 | そのディレクトリの `mise.toml` / `mise.local.toml` の `[env]`（direnv は使わない）。初回は `mise trust <ファイル>` が要る。`mise.local.toml` は git の全体 ignore に入っている |
 | Homebrew | `~/.config/homebrew/` に別の Brewfile を置き、`brew bundle --file` で入れる |
