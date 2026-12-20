@@ -39,8 +39,8 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply harasou
 
 1. サインインする（既存の端末の「別のデバイスを設定」で QR コードを出すと Secret Key の手入力が要らない）
 2. 設定 → 開発者 で次を有効にする
-   - 「1Password CLI と連携」
-   - 「SSH エージェントを使用」
+   - 「1Password CLI と連携する」
+   - 「SSHエージェント」の「SSHエージェントの設定」から有効化（バージョンによりボタンの場所・文言が変わる）
 
 SSH は 1Password の SSH エージェント経由で認証する（`~/.ssh/config` の `IdentityAgent`）。
 
