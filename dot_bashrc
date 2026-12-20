@@ -1,0 +1,50 @@
+export BASH_SILENCE_DEPRECATION_WARNING=1
+
+# ---- PATH（非対話シェルでも必要なもの） ----
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+export PATH="$HOME/.local/bin:$PATH"
+export HOMEBREW_BUNDLE_FILE="$HOME/.config/homebrew/Brewfile"
+
+# mise: 非対話シェルは shims、対話シェルは activate
+if command -v mise >/dev/null 2>&1; then
+  if [[ $- == *i* ]]; then
+    eval "$(mise activate bash)"
+  else
+    eval "$(mise activate bash --shims)"
+  fi
+fi
+
+# 拡張ポイント: 別リポジトリ・マシン固有の設定は ~/.bash.d/*.sh に置く
+for f in "$HOME"/.bash.d/*.sh; do
+  [ -r "$f" ] && . "$f"
+done
+unset f
+
+# ---- ここから対話シェルだけ ----
+[[ $- == *i* ]] || return
+
+alias ll='ls -lF'
+alias vim='nvim'
+
+if [ -n "$HOMEBREW_PREFIX" ]; then
+  [ -r "$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh" ] && . "$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh"
+  for f in "$HOMEBREW_PREFIX/share/google-cloud-sdk/path.bash.inc" \
+           "$HOMEBREW_PREFIX/share/google-cloud-sdk/completion.bash.inc"; do
+    [ -r "$f" ] && . "$f"
+  done
+  unset f
+fi
+
+command -v direnv >/dev/null 2>&1 && eval "$(direnv hook bash)"
+
+if command -v ghq >/dev/null 2>&1 && command -v peco >/dev/null 2>&1; then
+  gl() {
+    local repo
+    repo="$(ghq list | peco)" || return
+    [ -n "$repo" ] && cd "$(ghq root)/$repo" && clear && pwd
+  }
+fi
+
+command -v starship >/dev/null 2>&1 && eval "$(starship init bash)"

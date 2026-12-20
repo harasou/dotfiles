@@ -1,0 +1,19 @@
+[user]
+	name = harasou
+	email = harasou5@gmail.com
+[core]
+	quotepath = false
+[ghq]
+	root = ~/src
+[fetch]
+	prune = true
+[init]
+	defaultBranch = main
+[filter "lfs"]
+	required = true
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge --skip -- %f
+	process = git-lfs filter-process --skip
+# 拡張ポイント: マシン固有・別リポジトリの設定
+[include]
+	path = ~/.config/git/config.local

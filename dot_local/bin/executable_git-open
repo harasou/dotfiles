@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# git open: 現在の PR (あれば) かリポジトリをブラウザで開く
+set -euo pipefail
+
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "git-open: not in a git repository" >&2
+  exit 1
+fi
+
+# リポジトリ URL はローカルの remote から即座に作る (gh repo view は不要)
+url=$(git remote get-url origin \
+  | sed -E "s#^ssh://[^@]*@#https://#; s#^git@([^:]+):#https://\1/#; s#\.git\$##")
+
+# PR があればそちらを優先 (これだけは gh のネットワーク呼び出しが必要)
+if command -v gh >/dev/null 2>&1; then
+  pr_url=$(gh pr view --json url -q .url 2>/dev/null || true)
+  [[ -n "$pr_url" ]] && url="$pr_url"
+fi
+
+if [[ -z "$url" ]]; then
+  echo "git-open: failed to resolve URL" >&2
+  exit 1
+fi
+
+open "$url"

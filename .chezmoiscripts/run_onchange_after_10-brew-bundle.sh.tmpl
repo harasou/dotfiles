@@ -1,0 +1,6 @@
+#!/bin/bash
+# Brewfile が変わったら実行する
+# hash: {{ include "dot_config/homebrew/Brewfile" | sha256sum }}
+set -eu
+eval "$(/opt/homebrew/bin/brew shellenv)"
+brew bundle --file="$HOME/.config/homebrew/Brewfile"

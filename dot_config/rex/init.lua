@@ -1,0 +1,6 @@
+-- iTerm2 と同じタブ移動 (iTerm の GlobalKeyMap: 0x4a/0x4b-0x120000)
+rex.bind("shift+cmd+j", "client.tab.next")
+rex.bind("shift+cmd+k", "client.tab.previous")
+-- iTerm2 と同じペイン移動 (iTerm の GlobalKeyMap: 0x6a/0x6b-0x100000)
+rex.bind("cmd+j", "pane.focus_next")
+rex.bind("cmd+k", "pane.focus_previous")

@@ -1,0 +1,11 @@
+# 拡張ポイント: 別リポジトリ・マシン固有の設定（先に読むので優先される）
+Include ~/.ssh/config.d/*
+
+Host github.com github-harasou
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/github_personal.pub
+    IdentitiesOnly yes
+
+Host *
+    IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"

@@ -1,0 +1,60 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "vim_mode": true,
+  "theme": {
+    "mode": "dark",
+    "light": "One Light",
+    "dark": "Ayu Mirage",
+  },
+  "icon_theme": "Material Icon Theme",
+  "markdown_preview_theme": "GitHub Light",
+  "markdown_preview_font_family": "Helvetica Neue",
+  "ui_font_size": 17,
+  "buffer_font_size": 14,
+  "buffer_line_height": "standard",
+  "project_panel": {
+    "dock": "left",
+  },
+  "outline_panel": {
+    "dock": "right",
+  },
+  "collaboration_panel": {
+    "dock": "right",
+  },
+  "agent": {
+    "dock": "right",
+    "favorite_models": [],
+    "model_parameters": [],
+  },
+  "git_panel": {
+    "dock": "right",
+  },
+  "cli_default_open_behavior": "existing_window",
+  "agent_servers": {
+    "claude-acp": {
+      "default_config_options": {
+        "model": "claude-fable-5[1m]",
+      },
+      "type": "registry",
+    },
+  },
+  "language_models": {
+    "ollama": {
+      "api_url": "http://localhost:11434",
+      "available_models": [
+        {
+          "name": "gemma4:e4b",
+          "display_name": "Gemma 4 E4B (local)",
+          "max_tokens": 128000,
+        },
+      ],
+    },
+  },
+}

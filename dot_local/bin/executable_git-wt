@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# git worktree helper: 兄弟コンテナ <repo>-wt/<branch> に worktree を作る
+#   ブランチ名の / は - に潰す (feat/maillb -> <repo>-wt/feat-maillb)
+#   git wt add <branch> [base]   worktree 作成 + (無ければ)branch 作成。作成パスを stdout に出力
+#                         必ず fetch し、新規 branch は origin/<default> 起点 (base で上書き可)
+#   git wt rm [-f] <branch>  worktree 削除のみ (branch は残す)。-f で未コミット変更があっても強制削除
+#   git wt ls             worktree 一覧
+#   git wt path <branch>  対象ディレクトリのパスを表示するだけ (wt 関数用)
+#
+# 注意: 別プロセスなので呼び出し元シェルの cd はできない。auto-cd が欲しければ
+#       シェル関数 `wt` (.bash_profile) を使う。
+set -euo pipefail
+
+cmd=${1:-}
+shift 2>/dev/null || true
+
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "git-wt: not in a git repository" >&2
+  exit 1
+fi
+
+main_repo=$(cd "$(git rev-parse --git-common-dir)/.." && pwd)
+repo=$(basename "$main_repo")
+parent=$(dirname "$main_repo")
+
+# ブランチ名 -> ディレクトリ名 (/ を - に潰してネストを防ぐ)
+target_for() {
+  printf '%s/%s-wt/%s' "$parent" "$repo" "${1//\//-}"
+}
+
+case "$cmd" in
+  add)
+    branch=${1:-}
+    base=${2:-}
+    [[ -n "$branch" ]] || { echo "usage: git wt add <branch> [base]" >&2; exit 1; }
+    target=$(target_for "$branch")
+    [[ -e "$target" ]] && { echo "git-wt: $target already exists" >&2; exit 1; }
+    mkdir -p "$(dirname "$target")"
+    # 起点を最新にするため必ず fetch する (オフライン時は続行)
+    git fetch origin >&2 || echo "git-wt: fetch に失敗。ローカルの状態で続行する" >&2
+    if git show-ref --verify --quiet "refs/heads/$branch"; then
+      git worktree add "$target" "$branch" >&2          # 既存 branch (起点は触らない)
+    else
+      # 新規 branch は origin/<default> 起点。第2引数で上書きできる
+      if [[ -z "$base" ]]; then
+        default=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null | sed 's#^origin/##') || true
+        [[ -n "${default:-}" ]] && base="origin/$default"
+      fi
+      if [[ -n "$base" ]]; then
+        echo "git-wt: base = $base" >&2
+        git worktree add -b "$branch" "$target" "$base" >&2
+      else
+        git worktree add -b "$branch" "$target" >&2
+      fi
+    fi
+    printf '%s\n' "$target"
+    ;;
+  rm|remove)
+    force=0
+    branch=
+    for arg in "$@"; do
+      case "$arg" in
+        -f|--force) force=1 ;;
+        *) branch=$arg ;;
+      esac
+    done
+    [[ -n "$branch" ]] || { echo "usage: git wt rm [-f] <branch>" >&2; exit 1; }
+    target=$(target_for "$branch")
+    [[ -d "$target" ]] || { echo "git-wt: worktree not found: $target" >&2; exit 1; }
+    # 削除対象の中にいると親シェルが消えたディレクトリに取り残されるので拒否
+    case "$PWD/" in
+      "$target/"*)
+        echo "git-wt: 削除対象の worktree 内にいます。外に出てから実行してください (cd $main_repo)" >&2
+        echo "        または auto退避する shell 関数 \`wt rm $branch\` を使ってください" >&2
+        exit 1
+        ;;
+    esac
+    if [[ $force -eq 1 ]]; then
+      git worktree remove --force "$target"
+    else
+      git worktree remove "$target"
+    fi
+    rmdir "$(dirname "$target")" 2>/dev/null || true   # 最後の1個なら <repo>-wt/ も片付ける
+    ;;
+  ls|list)
+    git worktree list
+    ;;
+  path)
+    branch=${1:-}
+    [[ -n "$branch" ]] || { echo "usage: git wt path <branch>" >&2; exit 1; }
+    target_for "$branch"
+    printf '\n'
+    ;;
+  *)
+    echo "usage: git wt {add|rm [-f]|ls} [branch]" >&2
+    exit 1
+    ;;
+esac

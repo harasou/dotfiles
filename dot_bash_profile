@@ -1,0 +1,2 @@
+# ログインシェルでも .bashrc に寄せる
+[ -r ~/.bashrc ] && . ~/.bashrc

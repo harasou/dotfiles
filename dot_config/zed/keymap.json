@@ -1,0 +1,10 @@
+[
+  {
+    "context": "ProjectPanel && not_editing",
+    "bindings": {
+      "space": "project_panel::Open",
+      "shift-j": ["workspace::SendKeystrokes", "down space"],
+      "shift-k": ["workspace::SendKeystrokes", "up space"]
+    }
+  }
+]
